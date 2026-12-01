@@ -1,5 +1,18 @@
 # KDensityPlan: discharging the SO(n) chart-domain nonemptiness blocker
 
+> **Status, 1 December 2026 (KST).** Closed. The blocker of Section 1 is
+> `cayleyLeftDom_nonempty_of_det_eq_one` in `IwasawaCayleyDomain.lean`, and neither strategy
+> below was used to get it. The proof takes a diagonal sign matrix `D` with `1 + k0 D`
+> invertible (`CayleySignChoice.lean`; the determinants of `1 + D k0` over all sign choices add
+> up to `2 ^ n`), notes that `D` has an even number of minus signs when `det k0 = 1`, and moves
+> `D` into the Cayley chart along a rational rotation curve (`CayleySignPath.lean`,
+> `CayleySignSplit.lean`). The missing inputs of both strategies then come out as consequences:
+> density of C in `SO(n)` (`closure_range_cayleyToK`), `SO(n) = C . C`
+> (`exists_cayleyToK_mul_cayleyToK_iff`) and path connectedness of `SO(n)`
+> (`isPathConnected_det_eq_one`). Surjectivity of the exponential map onto `SO(n)` and the
+> block rotation normal form are still not formalized, and not needed. The rest of this file is
+> the plan as it was written in June 2026, kept as a record.
+>
 > **Status, 2026-09-28.** Still open, but no longer on the path to the integration
 > formula, which `IwasawaIntegration.lean` proves by Haar uniqueness on `K × B`
 > without any chart on `K`. This plan only matters for the explicit Cayley

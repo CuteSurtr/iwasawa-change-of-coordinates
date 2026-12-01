@@ -5,6 +5,14 @@
 > `K × B`, `B = AU` (Knapp, Prop. 8.43). It needs neither Route A's disintegration
 > nor Route B's Cayley density on `K`, so the Route B steps still listed as remaining
 > below (in B1c', B1d, B2b and Level 3) are no longer needed for the formula.
+>
+> **Status, 1 December 2026 (KST).** In B1c', step 2 is complete for all of `SO(n)`
+> (`IwasawaCayleyDomain.lean`), and steps 3, 4 and 5 are done
+> (`IwasawaHaarKInvariant.lean`), so the marks "open" and "not started" on them below are out of
+> date. B1d is done in a corrected form: `nuK` is a positive multiple of `haarK` restricted to
+> `SO(n)` (`nuK_eq_smul_restrict_haarK`), not of `haarK`, and for `n >= 1` the `det = -1`
+> component is a translate of it (`smul_haarK_eq_nuK_add_map`). B2b and Level 3 are still not
+> started.
 
 Goal of the assembly (NOT started here): the Iwasawa integration formula on
 `G n = GL_n(R)`, relating `haarG` to the factor Haar measures through

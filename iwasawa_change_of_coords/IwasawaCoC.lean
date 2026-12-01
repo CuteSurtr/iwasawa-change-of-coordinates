@@ -1096,7 +1096,7 @@ theorem cayley_isOrthogonal (X : Sk n) : IsOrthogonal (cayley X.1) := by
 /-- The Cayley transform as a function from `Sk n` (skew-symmetric matrices)
 into `K n` (orthogonal matrices). The image consists of orthogonal matrices
 `Q` such that `1 + Q` is invertible (i.e., `−1` is not an eigenvalue),
-which is an open dense subset of `K n`. -/
+which is an open dense subset of `SO(n)`. -/
 noncomputable def cayleyToK (X : Sk n) : K n :=
   ⟨cayley X.1, cayley_isOrthogonal X⟩
 

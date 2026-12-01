@@ -75,6 +75,20 @@ Jorgenson and Lang's order $`g = uak`$ the weight flips to $`\delta(a)^{-1}`$
 group $`B = AU`$: Mathlib's `Measure.modularCharacterFun` for $`B`$ takes the value
 $`\delta(a)`$ at $`a`$ (`modularCharacterFun_toBB`).
 
+Haar measure on $`SO(n)`$ is also explicit in Cayley coordinates, up to a constant: the
+image of $`\vert\det(1 + X)\vert^{-(n-1)}\,dX`$ under the Cayley chart is a positive multiple of
+Haar measure on $`O(n)`$ restricted to $`SO(n)`$ (`nuK_eq_smul_restrict_haarK`, and
+`lintegral_restrict_haarK` for integrals), and for $`n \ge 1`$ the other component of $`O(n)`$ is a
+translate of it (`smul_haarK_eq_nuK_add_map`). For that the Cayley chart domain after translating by
+$`k_0`$ has to be co-null, which holds exactly when $`\det k_0 = 1`$
+(`cayleyLeftDom_compl_null_iff`). On the way: the Cayley image is dense in $`SO(n)`$
+(`closure_range_cayleyToK`), every element of $`SO(n)`$ is a product of two Cayley transforms
+(`exists_cayleyToK_mul_cayleyToK_iff`), $`SO(n)`$ is path connected
+(`isPathConnected_det_eq_one`), and the matrices in $`SO(n)`$ with eigenvalue $`-1`$ form a
+Haar null set (`haarK_detOne_inter_eq_zero`). Haar measure on $`SO(n)`$ means here Haar measure
+on $`O(n)`$ restricted to $`SO(n)`$. That this restriction is the Haar measure of the group
+$`SO(n)`$ is standard, but it isn't formalized.
+
 Two smaller results that might be useful elsewhere. The Jacobian of the Cayley chart,
 measured against a left-invariant frame, is $`(-2)^{n(n-1)/2}\det(1 + X)^{-(n-1)}`$
 (`det_cayleyDerivOnSk`, checked against $`SO(2)`$), which is the density Haar measure on
@@ -99,7 +113,8 @@ $`uak`$. In Lie-theoretic notation $`\delta(a) = e^{2\rho(\log a)}`$.
 
 My original plan was a change of variables through the Jacobian above. That needs
 an explicit Haar measure on $`K`$ in Cayley coordinates and a proof that it's left
-invariant, which is what `IwasawaHaarK.lean` was building toward. It turned out not
+invariant, which is what `IwasawaHaarK.lean` was building toward (and what
+`IwasawaHaarKInvariant.lean` now has). It turned out not
 to be necessary. The textbook proof (Knapp, Prop. 8.43; Folland, Thm. 2.51) only uses
 uniqueness of Haar measure:
 
@@ -133,7 +148,8 @@ Iwasawa_Decomposition repo. [BUILD.md](BUILD.md) has the details, including why
 
 `IwasawaIntegration.lean` ends with `#print axioms` for its main theorems wrapped in
 `#guard_msgs`, so the build fails if any of them picks up a `sorry` or another
-axiom. Five other files end with plain `#print axioms` blocks that show up in the
+axiom. `CayleySignSplit.lean`, `IwasawaCayleyDomain.lean` and
+`IwasawaHaarKInvariant.lean` do the same. Five other files end with plain `#print axioms` blocks that show up in the
 build output, and the eight `AxiomCheck*.lean` files, which aren't part of the default
 build, hold 120 more. Run them with, for example,
 `lake build iwasawa_change_of_coords.AxiomCheck`. CI runs `lake build` on pushes to
@@ -154,7 +170,10 @@ build, hold 120 more. Run them with, for example,
 | `IwasawaBridge.lean` | restatements of $`\det \mathrm{Ad}(a)\vert_{\mathfrak{n}} = \delta(a)`$ (this is where the old placeholder axiom used to be) |
 | `IwasawaHaar.lean` | unimodularity of $`GL_n`$, the conjugation formula, explicit Haar measures |
 | `IwasawaIntegration.lean` | the integration formula and the modular character of $`B`$ |
-| `IwasawaHaarK.lean` | Haar measure on $`SO(n)`$ in Cayley coordinates (partial) |
+| `IwasawaHaarK.lean` | the Cayley density on $`SO(n)`$, the Möbius translation and its domain |
+| `CayleySignChoice.lean`, `CayleySignPath.lean`, `CayleySignSplit.lean` | for special orthogonal $`Q`$, an orthogonal $`R`$ with $`1 + R`$ and $`1 + QR`$ invertible |
+| `IwasawaCayleyDomain.lean` | the chart domain on all of $`SO(n)`$, density of the Cayley image, $`SO(n)`$ is path connected |
+| `IwasawaHaarKInvariant.lean` | Haar measure on $`SO(n)`$ and $`O(n)`$ in Cayley coordinates, up to a constant |
 | `PolynomialNullSet.lean` | zero sets of polynomials are null |
 
 All of these except `project/Iwasawa.lean` are in `iwasawa_change_of_coords/`.
@@ -181,20 +200,15 @@ out of date, which the ones about the Haar measure say at the top.
   works on coordinate spaces like `nnIndex n → ℝ` instead.
 - `PolynomialNullSet.lean` used to `import Mathlib`, which forces a build of all of
   Mathlib. It now imports the five modules it uses, and the whole project needs about
-  2,500 Mathlib modules instead of about 7,900.
+  2,600 Mathlib modules instead of about 7,900.
 
 ## What's not done
 
-- The explicit Haar measure on $`K`$ in Cayley coordinates is incomplete.
-  `nuK_eq_smul_haarK_of_invariant` reduces `nuK = c • haarK` to three facts about
-  `nuK` that aren't proved yet: left invariance (the real work), finiteness on
-  compacts, and inner regularity. The extension to the $`\det = -1`$ half of
-  $`O(n)`$ is missing too. The change of variables for left invariance needs the
-  Cayley chart domain after translating by $`k_0`$ to be co-null. That's proved
-  whenever the domain is nonempty (`cayleyLeftDom_compl_null`), and nonemptiness is
-  proved when $`1 + k_0`$ is invertible, but it's still open for $`k_0 \in SO(n)`$
-  with eigenvalue $`-1`$ (`KDensityPlan.md`). The integration formula doesn't need
-  any of this, but it would be a nice explicit description.
+- The constant between the Cayley density and Haar measure on $`SO(n)`$
+  (`nuK_eq_smul_restrict_haarK`) isn't computed, for the same reason as the constant $`c`$
+  below. The older lemma `nuK_eq_smul_haarK_of_invariant` asks for left invariance under
+  all of $`O(n)`$, which fails for $`n \ge 1`$ (`not_isMulLeftInvariant_nuK`), so it says
+  something only for $`n = 0`$; it's kept because other files refer to it.
 - The constant $`c`$ isn't computed. It depends on how the four Haar measures are
   normalized, and Mathlib's `Measure.haar` fixes those in a way that has nothing to
   do with this formula.

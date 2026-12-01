@@ -61,7 +61,8 @@ axioms that Mathlib itself is built on. Five files (`IwasawaBridge`, `IwasawaCom
 `IwasawaHaar`, `IwasawaHaarK`, `PolynomialNullSet`) end with a block of `#print axioms`
 commands over their named results, which print during `lake build`; the eight
 `AxiomCheck*.lean` files hold 120 more and are built separately. The
-main theorems of `IwasawaIntegration.lean` go one step further: their `#print axioms`
+main theorems of `IwasawaIntegration.lean`, `CayleySignSplit.lean`,
+`IwasawaCayleyDomain.lean` and `IwasawaHaarKInvariant.lean` go one step further: their `#print axioms`
 is wrapped in `#guard_msgs`, so `lake build` fails outright if one of them ever
 depends on `sorryAx` or on any axiom beyond the three below. This is the operational
 meaning of "axiom clean" in these documents.

@@ -7,7 +7,7 @@ lake build           # the whole library
 
 Lean `v4.30.0-rc1` (`lean-toolchain`) and Mathlib at commit
 `1708ec1fd9001d02aecb4bc71b70ca8690e4a894` (`lakefile.toml`,
-`lake-manifest.json`). Without the cache, a clean build compiles about 2,500
+`lake-manifest.json`). Without the cache, a clean build compiles about 2,600
 Mathlib modules, which takes an hour or two on a 4-core machine.
 
 ## Why that Mathlib commit
@@ -46,7 +46,8 @@ two, either restore those lemmas upstream or move them into this repository.
 `IwasawaIntegration.lean` ends with `#print axioms` for its ten main results
 wrapped in `#guard_msgs`, so `lake build` fails if any of them ever depends on
 `sorryAx` or on an axiom other than `propext`, `Classical.choice` and
-`Quot.sound`. `IwasawaBridge`, `IwasawaComplete`, `IwasawaHaar`, `IwasawaHaarK` and
+`Quot.sound`. `CayleySignSplit.lean`, `IwasawaCayleyDomain.lean` and
+`IwasawaHaarKInvariant.lean` end the same way. `IwasawaBridge`, `IwasawaComplete`, `IwasawaHaar`, `IwasawaHaarK` and
 `PolynomialNullSet` end with plain `#print axioms` blocks, whose output shows up in
 the build log. The eight `AxiomCheck*.lean` files contain 120 more and are built
 on request:

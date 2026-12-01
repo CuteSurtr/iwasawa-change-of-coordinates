@@ -22,20 +22,23 @@ expressed as an endomorphism of the identity tangent space `Sk n`, is
 already-proven `det_sandwichOnSkCLM`. The resulting exponent `-(n-1)` is read
 off, not hard-coded, and the constant matches the `SO(2)` value `2/(1+a²)`.
 
-B1c' (in progress) builds the candidate left invariant measure
+B1c' builds the candidate left invariant measure
 `nuK = map cayleyToK (volSk.withDensity ρK)` on the `SO(n)` component, with
 `volSk` the Lebesgue measure on `Sk n` from `skBasis`, together with the
 measurability facts (`measurable_rhoK`, `measurable_cayleyToK`) that make `nuK`
 a genuine pushforward. For the Möbius left translation
 `Ψ k₀ X = cayleyInv (k₀ · cayley X)` it proves the derivative
 (`hasFDerivAt_cayleyLeftTrans`) and that the domain `cayleyLeftDom k₀` is co-null
-in `Sk n` whenever it is nonempty (`cayleyLeftDom_compl_null`). Nonemptiness is
-proved when `1 + k₀` is invertible (`cayleyLeftDom_nonempty_of_one_add_unit`); the
-domain is empty when `det k₀ = -1`, and the case of `k₀ ∈ SO(n)` with eigenvalue
-`-1` is open (`KDensityPlan.md`). `nuK = c • haarK` follows by Haar uniqueness
-(`nuK_eq_smul_haarK_of_invariant`, B1d) once `nuK` is shown to be left
-invariant, finite on compacts and inner regular; none of the three is
-formalized yet, and left invariance is the substantial one.
+in `Sk n` whenever it is nonempty (`cayleyLeftDom_compl_null`). Here nonemptiness is
+proved when `1 + k₀` is invertible (`cayleyLeftDom_nonempty_of_one_add_unit`).
+`IwasawaCayleyDomain.lean` proves it for every `k₀ ∈ SO(n)`, also with eigenvalue `-1`,
+and that the domain is empty when `det k₀ = -1`.
+
+`IwasawaHaarKInvariant.lean` proves that `nuK` is left invariant under `SO(n)`, finite,
+and a positive multiple of `haarK` restricted to `SO(n)`. The reduction
+`nuK_eq_smul_haarK_of_invariant` (B1d) below asks for left invariance under all of
+`O(n)`, which holds only for `n = 0` (`not_isMulLeftInvariant_nuK`), because `nuK` is
+concentrated on `SO(n)`.
 -/
 
 import iwasawa_change_of_coords.IwasawaHaar
@@ -171,7 +174,8 @@ noncomputable def volSk : Measure (Sk n) := (skBasis (n := n)).addHaar
 (`det = +1`) component of `K n`, in Cayley coordinates: the density weighted
 Lebesgue measure `volSk.withDensity ρK` pushed forward through the Cayley chart
 `cayleyToK`. Left invariance under `SO(n)` (the genuine hard step, via the
-Möbius left translation `X ↦ cayleyInv (k₀ · cayley X)`) is not yet proven. -/
+Möbius left translation `X ↦ cayleyInv (k₀ · cayley X)`) is `map_mul_left_nuK` in
+`IwasawaHaarKInvariant.lean`. -/
 noncomputable def nuK : Measure (K n) :=
   Measure.map cayleyToK (volSk.withDensity rhoK)
 
@@ -324,9 +328,9 @@ The chart domain condition `1 + k₀ · cayley X` invertible becomes, after clea
 the `(1 + X)⁻¹` hidden in `cayley X`, the non-vanishing of `det ((1 + X) + k₀ ·
 (1 - X))`, which is a polynomial in the entries of `X` (the matrix is affine in
 `X`). This is the reduction that turns the chart miss set into the zero set of a
-polynomial. The two remaining step 2 facts (that this polynomial is not
-identically zero, and that a nonzero polynomial has Lebesgue null zero set) are
-NOT formalized here; the latter has no ready Mathlib lemma (see RouteAssessment). -/
+polynomial. The two remaining step 2 facts are proved elsewhere: that this polynomial is
+not identically zero for `k₀ ∈ SO(n)` in `IwasawaCayleyDomain.lean`, and that a nonzero
+polynomial has a Lebesgue null zero set in `PolynomialNullSet.lean`. -/
 
 /-- Clearing the Cayley denominator:
 `(1 + k₀ · cayley X) · (1 + X) = (1 + X) + k₀ · (1 - X)`. -/
@@ -487,8 +491,9 @@ the nonzero polynomial `cayleyDomPoly k₀`, transported to `Fin (card (nnIndex 
 
 The nonemptiness hypothesis is necessary: for `k₀` in the `det = -1` component of `O(n)` the
 domain is genuinely empty (`cayley X ∈ SO(n)` always, and `1 + (det -1 orthogonal)` is always
-singular), and there the conclusion fails. For `k₀ ∈ SO(n)` the domain is nonempty (the Cayley
-image is dense), discharging the hypothesis; that density is not yet formalized here. -/
+singular), and there the conclusion fails. For `k₀ ∈ SO(n)` the domain is nonempty and the
+hypothesis can be dropped (`cayleyLeftDom_compl_null_of_det_eq_one` in
+`IwasawaCayleyDomain.lean`). -/
 theorem cayleyLeftDom_compl_null (k₀ : K n) (hne : (cayleyLeftDom k₀).Nonempty) :
     volSk (cayleyLeftDom k₀)ᶜ = 0 := by
   have hBset : (cayleyLeftDom k₀)ᶜ
@@ -528,7 +533,8 @@ theorem cayleyLeftDom_compl_null (k₀ : K n) (hne : (cayleyLeftDom k₀).Nonemp
 eigenvalue of `k₀`), the origin `X = 0` lies in `cayleyLeftDom k₀` (there `cayley 0 = 1`, so the
 domain condition is `1 + k₀` invertible). This discharges the nonemptiness hypothesis of
 `cayleyLeftDom_compl_null` for all such `k₀`. The remaining case (`k₀ ∈ SO(n)` with `-1 ∈ spec k₀`,
-e.g. `k₀ = -1` in even dimension) needs density of the Cayley image, not formalized here. -/
+e.g. `k₀ = -1` in even dimension) is `cayleyLeftDom_nonempty_of_det_eq_one` in
+`IwasawaCayleyDomain.lean`. -/
 lemma cayleyLeftDom_nonempty_of_one_add_unit (k₀ : K n) (h : IsUnit (1 + k₀.1).det) :
     (cayleyLeftDom k₀).Nonempty :=
   ⟨0, by rw [mem_cayleyLeftDom_iff]; simpa using h.ne_zero⟩
@@ -546,15 +552,20 @@ theorem cayleyLeftDom_compl_null_of_one_add_unit (k₀ : K n) (h : IsUnit (1 + k
 positive scalar. Hence the Cayley chart measure `nuK` equals `haarK` up to a scalar
 ONCE `nuK` is known to be left invariant, finite on compacts, and inner regular. The
 lemma below discharges the uniqueness step from `Mathlib`, isolating the remaining
-work to exactly those three instances on `nuK`. The crux among them is
-`IsMulLeftInvariant nuK`, which needs the change of variables for the Mobius left
-translation `cayleyLeftTrans` (its density transformation and the null chart miss set
-via `MvPolynomial.volume_setOf_eval_eq_zero`); see RouteAssessment. -/
+work to exactly those three instances on `nuK`.
+
+CORRECTNESS NOTE. `IsMulLeftInvariant nuK` is invariance under all of `K n = O(n)`, and
+`nuK` is concentrated on `SO(n)`, so that hypothesis is false for every `n ≥ 1`
+(`not_isMulLeftInvariant_nuK` in `IwasawaHaarKInvariant.lean`). The lemma is true but says
+something only for `n = 0`. What holds for all `n` is proved in that file: `nuK` is left
+invariant under `SO(n)` (`map_mul_left_nuK`), by the change of variables for the Mobius left
+translation, and `nuK = c • haarK.restrict (detOne n)` (`nuK_eq_smul_restrict_haarK`). -/
 
 /-- **B1d, reduction to invariance + regularity.** Given that the Cayley chart measure
 `nuK` is left invariant, finite on compacts, and inner regular, Haar uniqueness on the
-compact group `K n` identifies it with `haarK` up to the positive scalar
-`haarScalarFactor nuK haarK`. -/
+compact group `K n` identifies it with `haarK` up to the scalar
+`haarScalarFactor nuK haarK`. The invariance hypothesis holds only for `n = 0`; see the note
+above and `nuK_eq_smul_restrict_haarK`. -/
 theorem nuK_eq_smul_haarK_of_invariant
     [IsFiniteMeasureOnCompacts (nuK (n := n))] [Measure.IsMulLeftInvariant (nuK (n := n))]
     [Measure.InnerRegular (nuK (n := n))] :

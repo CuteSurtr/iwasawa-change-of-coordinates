@@ -7,6 +7,12 @@
 > description of Haar measure on `K`. The build now runs from this repository's
 > own `lakefile.toml`, not from a parent Lake project. See the README for the
 > current state.
+>
+> **Status, 1 December 2026 (KST).** The Cayley density blocker is closed: the chart domain is
+> nonempty for every `k0` in `SO(n)` (`IwasawaCayleyDomain.lean`), and Haar measure on
+> `SO(n)` in Cayley coordinates (meaning `haarK` restricted to `SO(n)`) is proved up to a
+> constant (`IwasawaHaarKInvariant.lean`). There is no active blocker left for the explicit
+> description of Haar measure on `K`, except that the constant is not computed.
 
 This file is a current status note for the Iwasawa change-of-coordinates
 project. Older status logs have been superseded by the proved
@@ -91,29 +97,49 @@ axiom clean. The real Haar/change-of-variables development now lives in the
 under `IwasawaCoC.Complete` and proceeds via the Route B change-of-variables
 program (see `RouteAssessment.md`), not via a single bridge axiom.
 
-## Active Blocker
+## Former Active Blocker, closed 1 December 2026 (KST)
 
-The single active blocker is density of the Cayley image in `SO(n)`,
-needed for the nonemptiness that discharges B1c' step 2 over all of `SO(n)`.
+The single active blocker was recorded as density of the Cayley image in `SO(n)`, because
+that would give the nonemptiness that B1c' step 2 needs over all of `SO(n)`. The nonemptiness
+is now proved directly, and the density follows from it instead of being an input.
 
-The B1c' step 2 MEASURE CORE is DONE and axiom clean in
-`IwasawaHaarK.lean` (`cayleyLeftDom_compl_null`): if `cayleyLeftDom k0`
-is nonempty then its complement (the set the chart misses) has `volSk` measure zero. This
-wires the standalone `MvPolynomial.volume_setOf_eval_eq_zero`
-(`PolynomialNullSet.lean`) through an explicit coordinate transport
-(`skCoordEquiv`, `map_skCoordEquiv_volSk`, `cayleyDomPoly` /
-`eval_cayleyDomPoly`, `volSk_eq_volume_image`).
+What was already there: the B1c' step 2 measure core `cayleyLeftDom_compl_null` in
+`IwasawaHaarK.lean` (if `cayleyLeftDom k0` is nonempty then its complement, the set the chart
+misses, has `volSk` measure zero) and the generic case
+`cayleyLeftDom_nonempty_of_one_add_unit` (take `X = 0` when `1 + k0` is invertible).
 
-The nonemptiness hypothesis is REQUIRED. CORRECTNESS NOTE: the earlier
-"for every `k0`" target is FALSE, because `det (cayley X) = 1` always, so
-`cayleyLeftDom k0` is EMPTY when `det k0 = -1`. The honest statement is
-conditional on nonemptiness, which holds on `SO(n)` (det +1). The generic
-case is discharged (`cayleyLeftDom_nonempty_of_one_add_unit`,
-`cayleyLeftDom_compl_null_of_one_add_unit`, take `X = 0` when `1 + k0` is
-invertible). The hard remaining case (`k0` in `SO(n)` with `-1` in its
-spectrum, e.g. `-I`) needs density of the Cayley image in `SO(n)`. See
-`KDensityPlan.md`: Mathlib currently lacks connectedness of the orthogonal
-group and exp/Cayley surjectivity onto `SO(n)`.
+What is proved now, for `k0` in `K n = O(n)` and every `n`:
+
+- `CayleySignChoice.lean`: some diagonal sign matrix `D` has `1 + k0 D` invertible, because the
+  determinants of `1 + D k0` over all sign choices add up to `2 ^ n`.
+- `CayleySignPath.lean`: a curve of orthogonal matrices that starts at a block diagonal matrix
+  with blocks `1` and `-1` (the second of even size) and has `1 + R` invertible for `t != 0`.
+- `CayleySignSplit.lean` joins the two. For `det k0 = 1` the sign matrix has determinant `1`,
+  so an even number of minus signs; splitting the indices identifies `D` with the start of the
+  curve, and by continuity `1 + k0 R` stays invertible for small `t`
+  (`Matrix.exists_orthogonal_det_one_add_ne_zero_and_mul`).
+- `IwasawaCayleyDomain.lean`: `cayleyLeftDom_nonempty_of_det_eq_one`, with no condition on the
+  spectrum of `k0`; the exact criterion `cayleyLeftDom_nonempty_iff` (nonempty if and only if
+  `det k0 = 1`); `cayleyLeftDom_compl_null_of_det_eq_one` (B1c' step 2 on all of `SO(n)`) and
+  `cayleyLeftDom_compl_null_iff`.
+
+Consequences in the same file: `cayleyLeftDom k0` is dense in `Sk n` for `k0` in `SO(n)`
+(`dense_cayleyLeftDom`); the closure of the Cayley image in `O(n)` is `SO(n)`
+(`closure_range_cayleyToK`); every element of `SO(n)` is a product of two Cayley transforms
+(`exists_cayleyToK_mul_cayleyToK_iff`); `SO(n)` is path connected
+(`isPathConnected_det_eq_one`).
+
+B1c' steps 3 to 5 and B1d are in `IwasawaHaarKInvariant.lean`: the derivative of the Mobius
+translation (`hasFDerivAt_cayleyLeftMap`), the density transformation
+(`abs_det_mul_rhoK_cayleyLeftMap`), left invariance of `nuK` under `SO(n)`
+(`map_mul_left_nuK`), finiteness (`instIsFiniteMeasure_nuK`),
+`nuK = c . haarK` restricted to `SO(n)` with `c > 0` (`nuK_eq_smul_restrict_haarK`), the
+`det = -1` component for `n >= 1` as a translate (`smul_haarK_eq_nuK_add_map`), and that the
+matrices of `SO(n)` with eigenvalue `-1` form a Haar null set (`haarK_detOne_inter_eq_zero`).
+
+CORRECTNESS NOTE. The target `nuK = c . haarK` on all of `O(n)`, as in
+`nuK_eq_smul_haarK_of_invariant`, is false for `n >= 1`: `nuK` is concentrated on `SO(n)`, so it
+is not left invariant under `O(n)` (`not_isMulLeftInvariant_nuK`).
 
 ## Remaining Work
 
@@ -123,8 +149,8 @@ group and exp/Cayley surjectivity onto `SO(n)`.
   a positive scalar times a coordinate Lebesgue integral weighted by
   `detWeightCoord` over `Set.range gToCoord`. It was independent of the
   density gap for the K factor.
-- Still pending: the full PHASE-2 discharge for all `SO(n)` (Cayley density,
-  `KDensityPlan.md`); B1c' steps 3 (Jacobian of `Psi`), 4 (density
-  transformation), 5 (left invariance of `nuK`); the `det = -1` second chart;
-  B1d (`nuK = c . haarK`); B2b (area formula on `iwasawaCharted`); Level 3
-  (B3a/B3b/B3c). The final `iwasawaIntegrationFormula` is NOT done.
+- The PHASE-2 discharge for all `SO(n)`, B1c' steps 3, 4 and 5, the `det = -1` component and
+  B1d (in the corrected form above) are done.
+- Not done: the value of the constant `c`. B2b (area formula on `iwasawaCharted`) and
+  Level 3 (B3a/B3b/B3c) of this route are not done either, and are not needed: the integration
+  formula is proved in `IwasawaIntegration.lean` by another route.

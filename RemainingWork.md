@@ -388,7 +388,7 @@ confirmed by hand.
 | §4.2 general-point Jacobian (A3) | blocked on A2 | ~150 lines once A2 lands |
 | §5 modular routing via `distribHaarChar` | unblocked | ~50 lines + ~20 for the `DistribMulAction` |
 | §6 unimodularity of K, A, N | open | ~50 lines |
-| Q9 complement `K \ K_open` measure zero | open | ~30 lines (analytic hypersurface) |
+| Q9 complement `K \ K_open` measure zero | done inside `SO(n)`, 1 December 2026 (KST), see below | (was ~30 lines) |
 | §7 final pushforward assembly | open | ~400 lines |
 | `prod_isHaarMeasure` (gap 1) | open | ~50 lines (local) |
 | **Remaining total** | | **~1000 lines, ~1.5–2 person-weeks** |
@@ -397,6 +397,12 @@ confirmed by hand.
 now done, leaving the A2 exterior-power determinant as the critical path.)
 
 ## Q9 status (complement-of-image measure zero)
+
+> **Status, 1 December 2026 (KST).** Proved inside `SO(n)`: the matrices of `SO(n)` with `det (1 + Q) = 0`
+> form a Haar null set (`haarK_detOne_inter_eq_zero` in `IwasawaHaarKInvariant.lean`, from the
+> Cayley description of Haar measure). Remark, without a Lean declaration here: for all of
+> `K = O(n)` the statement below is false when `n >= 1`, because `K \ K_open` contains the whole
+> `det = -1` component, which has positive measure.
 
 Still required and now approachable. `iwasawaCharted '' univ` realizes
 the `K_open` part of `K`; `K \ K_open = {Q ∈ K | det(1+Q) = 0}` is a

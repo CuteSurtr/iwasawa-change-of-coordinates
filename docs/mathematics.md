@@ -100,7 +100,7 @@ formula above: $`(\det a)^n = |\det g|^n`$ is cancelled by the density $`|\det g
 Haar measure on $`GL_n(\mathbb{R})`$ against Lebesgue measure on matrix entries,
 $`2^{n(n-1)/2} |\det(1+X)|^{-(n-1)}`$ is the density of Haar measure on $`K`$ in Cayley
 coordinates (the chart Jacobian is `det_cayleyDerivOnSk`; that this density is left
-invariant is the classical fact whose proof is unfinished in `IwasawaHaarK.lean`), and
+invariant is `map_mul_left_nuK` in `IwasawaHaarKInvariant.lean`), and
 Lebesgue measure in the log and translation charts is already Haar measure on $`A`$
 and $`U`$. What is left over is $`\delta(a)`$.
 
@@ -640,7 +640,8 @@ flowchart TD
     RHO["det_cayleyDerivOnSk<br/>Cayley density det(1+X)^-(n-1)"]
     NUK["nuK, Mobius translation,<br/>miss set null if the domain is nonempty"]
     POLY["volume_setOf_eval_eq_zero"]
-    INV["nuK left invariant and regular (not done),<br/>which gives nuK = c haar_K"]
+    DOM["cayleyLeftDom_nonempty_iff<br/>domain nonempty iff det k_0 = 1"]
+    INV["nuK left invariant under SO(n),<br/>nuK = c haar_K restricted to SO(n)"]
 
     HG --> UNI --> FORM
     HG --> UNIU --> FORM
@@ -649,16 +650,15 @@ flowchart TD
     HG --> NUG
     RHO --> NUK --> INV
     POLY --> NUK
+    DOM --> INV
 
     classDef ok fill:#e6ffed,stroke:#2da44e,color:#111;
-    classDef future fill:#fff8c5,stroke:#bf8700,color:#111;
-    class HG,UNI,UNIU,CRUX,B,FORM,NUG,RHO,NUK,POLY ok;
-    class INV future;
+    class HG,UNI,UNIU,CRUX,B,FORM,NUG,RHO,NUK,POLY,DOM,INV ok;
 ```
 
 The right-hand column (the explicit Cayley density on $`K`$) was the original route to
-the integration formula. It is no longer needed for it, and its last steps are not
-formalized.
+the integration formula. It is no longer needed for it. Its last steps were formalized
+later, in `IwasawaCayleyDomain.lean` and `IwasawaHaarKInvariant.lean`.
 
 ### 10. Abstract Haar measures and the unimodularity of $`GL_n(\mathbb{R})`$
 
@@ -860,7 +860,7 @@ shows is Lebesgue null.
 
 ### 14. A reusable Mathlib gap: nonzero polynomials have null zero sets (`PolynomialNullSet.lean`)
 
-The change of variables that will eventually prove $`\nu_K`$ left invariant lives on
+The change of variables that proves $`\nu_K`$ left invariant lives on
 the open dense chart domain; to ignore the complement it must be Lebesgue null.
 Mathlib has the one variable fact (a nonzero polynomial has finitely many roots,
 `Polynomial.finite_setOf_isRoot`) and the Schwartz-Zippel counting bound over finite
@@ -900,14 +900,57 @@ identically zero, so $`\mathrm{cayleyLeftDom}\,k_0`$ is co-null in $`\mathrm{Sk}
 (`cayleyLeftDom_compl_null`). It is nonempty when $`1 + k_0`$ is invertible, since then
 $`X = 0`$ lies in it (`cayleyLeftDom_nonempty_of_one_add_unit`), and empty when
 $`\det k_0 = -1`$, since $`k_0\,\mathrm{cayley}(X)`$ then has determinant $`-1`$ and so has
-eigenvalue $`-1`$. For $`k_0 \in SO(n)`$ with eigenvalue $`-1`$ it is nonempty because
-the Cayley image is dense in $`SO(n)`$, but that is not formalized (`KDensityPlan.md`).
+eigenvalue $`-1`$.
 
-The last step is in place too: once $`\nu_K`$ is known to be left invariant, finite on
-compacts and inner regular, Haar uniqueness on the compact group $`K`$ gives
-$`\nu_K = c \cdot \mathrm{haar}_K`$ (`nuK_eq_smul_haarK_of_invariant`). None of the three
-hypotheses is formalized yet. Left invariance, the change of variables along
-$`\Psi_{k_0}`$, is the substantial one; see [What's not done](../README.md#whats-not-done).
+**The domain on all of $`SO(n)`$ (`IwasawaCayleyDomain.lean`).** It is nonempty for every
+$`k_0 \in SO(n)`$, also with eigenvalue $`-1`$ (`cayleyLeftDom_nonempty_of_det_eq_one`). The
+determinant is multilinear in the rows, so summing over all diagonal sign matrices $`D`$,
+
+```math
+\sum_D \det(1 + D k_0) = \det(2 \cdot 1) = 2^n ,
+```
+
+and some $`D`$ has $`1 + k_0 D`$ invertible (`exists_cayleySignMatrix_det_one_add_mul_ne_zero`).
+Then $`k_0 D`$ is orthogonal without the eigenvalue $`-1`$, so it has determinant one, and for
+$`\det k_0 = 1`$ the matrix $`D`$ has an even number of entries $`-1`$. After splitting the
+indices, $`D = \mathrm{diag}(1, -1)`$ with a block $`-1`$ of even size, and the curve
+
+```math
+R(t) = \mathrm{diag}\Bigl(1,\ \tfrac{t^2 - 1}{1 + t^2} \cdot 1 - \tfrac{2t}{1 + t^2}\, J\Bigr)
+```
+
+starts at $`D`$, is orthogonal, and has $`1 + R(t)`$ invertible for $`t \ne 0`$. By continuity
+$`1 + k_0 R(t)`$ stays invertible for small $`t`$, and $`R(t)`$ is the Cayley transform of a
+skew-symmetric matrix (`Matrix.exists_orthogonal_det_one_add_ne_zero_and_mul`). So the domain
+is nonempty exactly when $`\det k_0 = 1`$ (`cayleyLeftDom_nonempty_iff`) and co-null exactly
+then (`cayleyLeftDom_compl_null_iff`). Taking $`X \to 0`$ inside the dense domain gives density
+of the Cayley image in $`SO(n)`$ (`closure_range_cayleyToK`); a point of the domain writes
+$`k_0`$ as a product of two Cayley transforms (`exists_cayleyToK_mul_cayleyToK_iff`), and so
+$`SO(n)`$ is path connected (`isPathConnected_det_eq_one`).
+
+**Haar measure on $`SO(n)`$ (`IwasawaHaarKInvariant.lean`).** At a point $`X`$ of its domain
+the Mobius translation has the derivative $`\delta \mapsto (2B)^T \delta\, (2B)`$ with
+$`B = (1 + X)^{-1}(1 + k_0\,\mathrm{cayley}(X))^{-1}`$ (`hasFDerivAt_cayleyLeftMap`), of determinant
+$`\det(2B)^{n-1}`$ by `det_sandwichOnSkCLM`. Since $`\det(1 + \mathrm{cayley}(Y))\det(1 + Y) = 2^n`$,
+this gives $`\vert\det D\Psi_{k_0}(X)\vert\,\rho_K(\Psi_{k_0}(X)) = \rho_K(X)`$
+(`abs_det_mul_rhoK_cayleyLeftMap`), and the change of variables gives left invariance of
+$`\nu_K`$ under $`SO(n)`$ (`map_mul_left_nuK`). Covering the compact set $`SO(n)`$ by finitely
+many translates of a neighbourhood of $`1`$ shows that $`\nu_K`$ is finite
+(`instIsFiniteMeasure_nuK`), and a Fubini argument with the right invariance of
+$`\mathrm{haar}_K`$ gives
+
+```math
+\mathtt{nuK\_eq\_smul\_restrict\_haarK} : \quad \nu_K = c \cdot \mathrm{haar}_K|_{SO(n)}, \qquad c > 0 .
+```
+
+Here Haar measure on $`SO(n)`$ means $`\mathrm{haar}_K`$ restricted to $`SO(n)`$. That this
+restriction is the Haar measure of the group $`SO(n)`$ is standard, but it is not formalized.
+
+For $`n \ge 1`$ the other component of $`O(n)`$ is a translate (`smul_haarK_eq_nuK_add_map`), and the matrices
+of $`SO(n)`$ with eigenvalue $`-1`$ form a Haar null set (`haarK_detOne_inter_eq_zero`). The constant
+is not computed. On all of $`O(n)`$ the statement $`\nu_K = c \cdot \mathrm{haar}_K`$, the
+conclusion of `nuK_eq_smul_haarK_of_invariant`, would need left invariance under $`O(n)`$, which fails for
+$`n \ge 1`$ because $`\nu_K`$ is concentrated on $`SO(n)`$ (`not_isMulLeftInvariant_nuK`).
 
 ### 15. The integration formula (`IwasawaIntegration.lean`)
 

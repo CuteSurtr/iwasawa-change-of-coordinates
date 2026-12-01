@@ -231,7 +231,43 @@ theorem cayleyLeftDom_compl_null (k₀ : K n) (hne : (cayleyLeftDom k₀).Nonemp
 lemma cayleyLeftDom_nonempty_of_one_add_unit (k₀ : K n) (h : IsUnit (1 + k₀.1).det) :
     (cayleyLeftDom k₀).Nonempty
 
-/-- Haar uniqueness reduces `nuK = c • haarK` to left invariance and regularity. -/
+/-- The domain on all of `SO(n)` (`CayleySignSplit.lean`, `IwasawaCayleyDomain.lean`). -/
+theorem Matrix.exists_orthogonal_det_one_add_ne_zero_and_mul {ι : Type*} [Fintype ι]
+    [DecidableEq ι] (Q : Matrix ι ι ℝ) (hQ : Q * Qᵀ = 1) (hdet : Q.det = 1) :
+    ∃ R : Matrix ι ι ℝ, R * Rᵀ = 1 ∧ (1 + R).det ≠ 0 ∧ (1 + Q * R).det ≠ 0
+theorem cayleyLeftDom_nonempty_of_det_eq_one (k₀ : K n) (h : k₀.1.det = 1) :
+    (cayleyLeftDom k₀).Nonempty
+theorem cayleyLeftDom_nonempty_iff (k₀ : K n) :
+    (cayleyLeftDom k₀).Nonempty ↔ k₀.1.det = 1
+theorem cayleyLeftDom_compl_null_iff (k₀ : K n) :
+    volSk (cayleyLeftDom k₀)ᶜ = 0 ↔ k₀.1.det = 1
+theorem range_cayleyToK :
+    Set.range (cayleyToK : Sk n → K n) = {k : K n | (1 + k.1).det ≠ 0}
+theorem closure_range_cayleyToK :
+    closure (Set.range (cayleyToK : Sk n → K n)) = {k : K n | k.1.det = 1}
+theorem exists_cayleyToK_mul_cayleyToK_iff (k : K n) :
+    (∃ X Y : Sk n, cayleyToK X * cayleyToK Y = k) ↔ k.1.det = 1
+theorem isPathConnected_det_eq_one : IsPathConnected {k : K n | k.1.det = 1}
+
+/-- Haar measure on `SO(n)` in Cayley coordinates (`IwasawaHaarKInvariant.lean`). -/
+def detOne (n : ℕ) : Set (K n) := {k : K n | k.1.det = 1}
+theorem map_mul_left_nuK (k₀ : K n) (h : k₀.1.det = 1) :
+    Measure.map (fun k => k₀ * k) (nuK (n := n)) = nuK
+theorem nuK_eq_smul_restrict_haarK :
+    ∃ c : ℝ≥0, 0 < c ∧ nuK (n := n) = c • (haarK (n := n)).restrict (detOne n)
+theorem lintegral_restrict_haarK :
+    ∃ c : ℝ≥0, 0 < c ∧ ∀ f : K n → ℝ≥0∞, Measurable f →
+      (c : ℝ≥0∞) * ∫⁻ k in detOne n, f k ∂haarK
+        = ∫⁻ X, rhoK X * f (cayleyToK X) ∂volSk
+theorem haarK_detOne_inter_eq_zero :
+    haarK (detOne n ∩ {k : K n | (1 + k.1).det = 0}) = 0
+theorem smul_haarK_eq_nuK_add_map :
+    ∃ c : ℝ≥0, 0 < c ∧ ∀ r : K n, r.1.det = -1 →
+      c • haarK (n := n) = nuK + Measure.map (fun k => r * k) nuK
+theorem not_isMulLeftInvariant_nuK (hn : 0 < n) : ¬ (nuK (n := n)).IsMulLeftInvariant
+
+/-- Haar uniqueness reduces `nuK = c • haarK` to left invariance and regularity. The invariance
+hypothesis holds only for `n = 0`. -/
 theorem nuK_eq_smul_haarK_of_invariant
     [IsFiniteMeasureOnCompacts (nuK (n := n))] [Measure.IsMulLeftInvariant (nuK (n := n))]
     [Measure.InnerRegular (nuK (n := n))] :
@@ -278,8 +314,8 @@ $`SL_n(\mathbb{R})`$, Chapter I. Everything listed is proved except the last row
 | 7 | `map_conjAut_haarN`: pushing $`\mathrm{haar}_N`$ along $`u \mapsto a^{-1}ua`$ multiplies it by $`\delta(a)`$ | §I.2, Eq. (1) to (3) |
 | 7 | `nuG_eq_haarScalarFactor_smul_haarG`, `haarAExplicit_eq_…`, `nuU_eq_…`: explicit Haar measures | §I.2 |
 | 7 | `haarG_lintegral_eq_smul_setLIntegral_coord`: integrals against $`\mathrm{haar}_G`$ in matrix coordinates | |
-| 7 | `det_cayleyDerivOnSk`, `nuK`, `cayleyLeftTrans`, `mem_cayleyLeftDom_iff`, `cayleyLeftDom_compl_null`, `nuK_eq_smul_haarK_of_invariant`: Haar measure on $`K`$ in Cayley coordinates (partial) | |
+| 7 | `det_cayleyDerivOnSk`, `nuK`, `cayleyLeftTrans`, `mem_cayleyLeftDom_iff`, `cayleyLeftDom_compl_null`, `nuK_eq_smul_haarK_of_invariant`, `cayleyLeftDom_nonempty_iff`, `closure_range_cayleyToK`, `isPathConnected_det_eq_one`, `map_mul_left_nuK`, `nuK_eq_smul_restrict_haarK`, `smul_haarK_eq_nuK_add_map`: Haar measure on $`K`$ in Cayley coordinates up to a constant | |
 | 7 | `MvPolynomial.volume_setOf_eval_eq_zero`: polynomial zero sets are null | |
 | 8 | `map_iwasawaMap_haar`, `lintegral_iwasawa`, `map_iwasawaMapJL_haar`: the integration formula | §I.2, Prop. 2.1 to 2.4 |
 | 8 | `modularCharacterFun_toBB`: the modular character of $`B = AU`$ on $`A`$ is $`\delta`$ | §I.2 |
-| | not done: left invariance, finiteness on compacts and inner regularity of `nuK` (which together give `nuK = c • haarK`), nonemptiness of `cayleyLeftDom k₀` for $`k_0 \in SO(n)`$ with eigenvalue $`-1`$, the $`\det = -1`$ component | |
+| | not done: the constant between `nuK` and `haarK` restricted to $`SO(n)`$ | |

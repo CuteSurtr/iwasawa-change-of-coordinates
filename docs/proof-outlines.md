@@ -251,6 +251,12 @@ section (subsections 10 to 14). In one line each:
 - `volume_setOf_eval_eq_zero`: induction on the number of variables via `finSuccEquiv`,
   with a null base set from the leading coefficient and finite one variable slices,
   assembled by Fubini (`measure_prod_null`).
+- `cayleyLeftDom_nonempty_of_det_eq_one`: a sign matrix $`D`$ with $`1 + k_0 D`$ invertible,
+  moved into the Cayley chart along a rotation curve that keeps $`1 + k_0 R`$ invertible.
+- `nuK_eq_smul_restrict_haarK`: the derivative of the Mobius translation is a congruence, so
+  its determinant transforms the Cayley density into itself; change of variables gives left
+  invariance under $`SO(n)`$, a finite cover of $`SO(n)`$ gives finiteness, and Fubini gives
+  the comparison with Haar measure.
 
 ### Milestone 8: the integration formula
 
